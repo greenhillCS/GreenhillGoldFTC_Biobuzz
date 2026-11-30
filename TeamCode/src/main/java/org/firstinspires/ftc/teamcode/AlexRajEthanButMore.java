@@ -102,6 +102,20 @@ public class AlexRajEthanButMore extends LinearOpMode {
     private static final double RAMP_DOWN = 0.22;
     private static final double RAMP_UP = 0.45;
 
+    
+    // =====================================================
+    // POLLEN SCOOP (flower intake)
+    // =====================================================
+
+    private Servo scoop;
+
+    // GUESSES. Tune these on the robot (see the steps).
+    private static final double SCOOP_UP = 0.2;     // stowed
+    private static final double SCOOP_DOWN = 0.8;   // flat on the floor
+
+    private boolean scoopDown = false;
+    private boolean lastY2 = false;
+
 
     // =====================================================
     // VELOCITIES
@@ -155,6 +169,7 @@ public class AlexRajEthanButMore extends LinearOpMode {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         ramp = hardwareMap.get(Servo.class, "ramp");
+        scoop = hardwareMap.get(Servo.class, "scoop");
 
         shooter.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.FORWARD);
@@ -208,6 +223,9 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
         // The auto's position has now been used up
         Position_Storage.fromAuto = false;
+
+        // Scoop starts stowed. Set after PLAY so it doesn't move during INIT.
+        scoop.setPosition(SCOOP_UP);
 
 
         // =====================================================
@@ -395,6 +413,19 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
 
             // =================================================
+            // POLLEN SCOOP - GAMEPAD 2
+            // =================================================
+
+            // Y = toggle the scoop down / up
+            if (gamepad2.y && !lastY2) {
+                scoopDown = !scoopDown;
+            }
+            lastY2 = gamepad2.y;
+
+            scoop.setPosition(scoopDown ? SCOOP_DOWN : SCOOP_UP);
+
+
+            // =================================================
             // TELEMETRY
             // =================================================
 
@@ -525,6 +556,14 @@ public class AlexRajEthanButMore extends LinearOpMode {
                     gamepad2.left_trigger > 0.1
                             ? "UP"
                             : "DOWN"
+            );
+
+
+            telemetry.addData(
+                    "Scoop",
+                    "%s (%.2f)",
+                    scoopDown ? "DOWN" : "UP",
+                    scoopDown ? SCOOP_DOWN : SCOOP_UP
             );
 
 
