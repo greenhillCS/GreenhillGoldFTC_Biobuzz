@@ -32,19 +32,21 @@ public class PathARed extends LinearOpMode {
     private DcMotorEx shooter;
     private DcMotorEx intake;
     private Servo ramp;
+    private Servo scoop;
 
     private static final double SHOOTER_VELOCITY = 1200.0;    // shot 1, from the start
     private static final double SHOOTER_VELOCITY_2 = 1200.0;  // shot 2, from the shooting spot
     private static final double INTAKE_VELOCITY = 800.0;      // same as TeleOp
-    private static final int SPIN_UP_MS = 5000;   // shooter spins this long before shot 1
-    private static final int FIRE_MS = 5000;      // ramp stays up this long for each shot
+    private static final int SPIN_UP_MS = 2500;   // shooter spins this long before shot 1 (was 5000)
+    private static final int FIRE_MS = 3000;      // ramp stays up this long for each shot (was 5000)
     private static final int LOADING_WAIT_MS = 2000;          // time parked at loading to grab balls
-
-    // Path speed while testing (fraction of max). Raise to 1.0 once it behaves.
-    private static final double AUTO_SPEED = 0.5;
+    private static final double AUTO_SPEED = 1.0;
 
     private static final double RAMP_DOWN = 0.22;   // lowered so balls don't slip under
     private static final double RAMP_UP = 0.45;
+
+    // Pollen scoop stays flipped up for the whole auto (same as TeleOp SCOOP_UP)
+    private static final double SCOOP_UP = 0.2;
 
     // =====================================================
     // POSES: SAME MAP AS YOUR TELEOP
@@ -272,6 +274,7 @@ public class PathARed extends LinearOpMode {
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         ramp = hardwareMap.get(Servo.class, "ramp");
+        scoop = hardwareMap.get(Servo.class, "scoop");
 
         shooter.setDirection(DcMotor.Direction.REVERSE);
         intake.setDirection(DcMotor.Direction.FORWARD);
@@ -285,6 +288,9 @@ public class PathARed extends LinearOpMode {
         shooter.setVelocity(0);
         intake.setVelocity(0);
         ramp.setPosition(RAMP_DOWN);
+
+        // Scoop up (moves when INIT is pressed)
+        scoop.setPosition(SCOOP_UP);
 
         // Pedro initialization
         follower = Constants.create(hardwareMap);
