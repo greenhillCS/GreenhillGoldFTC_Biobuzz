@@ -15,6 +15,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -36,6 +38,8 @@ public class ShootPark extends LinearOpMode {
     private final double RAMP_DOWN = 0.22;
     private final double RAMP_UP = 0.45;
     private final double SCOOP_UP = 0.2;
+
+
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -118,6 +122,11 @@ public class ShootPark extends LinearOpMode {
 
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         intake.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+
+        shooter.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(100, 0, 0.01, 12)
+        );
 
         shooter.setVelocity(0);
         intake.setVelocity(0);
