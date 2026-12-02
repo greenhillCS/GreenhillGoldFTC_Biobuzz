@@ -45,7 +45,7 @@ public class ShootPark extends LinearOpMode {
 
     // Final parking position
     private final Pose park =
-            poseFactory.of(14.5, 123.8293, 156.3262);
+            poseFactory.of(16.0, 123.8293, 156.3262);
 
     // Parking path control point
     private final Pose parkControl =
@@ -79,13 +79,13 @@ public class ShootPark extends LinearOpMode {
                 instant(() -> startIntake()),
 
                 // Wait until 8 seconds
-                waitMs(8000),
+                waitMs(6000),
 
                 // 8 seconds: Start shooter
                 instant(() -> startShooter()),
 
                 // Give shooter 2 seconds to spin up
-                waitMs(6000),
+                waitMs(7000),
 
                 // 10 seconds: Raise ramp and shoot
                 instant(() -> ramp.setPosition(RAMP_UP)),
