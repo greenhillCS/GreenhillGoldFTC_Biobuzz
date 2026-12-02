@@ -47,7 +47,7 @@ public class RedInside extends LinearOpMode {
 
     private final Pose point2Start =
             poseFactory.of(60.742, 17.8253, 90);
-git
+
     private final Pose point2 =
             poseFactory.of(59.1935, 132.4295, 90);
 
