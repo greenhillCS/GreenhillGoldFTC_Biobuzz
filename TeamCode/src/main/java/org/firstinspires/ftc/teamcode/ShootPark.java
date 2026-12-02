@@ -49,7 +49,7 @@ public class ShootPark extends LinearOpMode {
 
     // Final parking position
     private final Pose park =
-            poseFactory.of(16.0, 123.8293, 156.3262);
+            poseFactory.of(20.0, 123.8293, 156.3262);
 
     // Parking path control point
     private final Pose parkControl =
