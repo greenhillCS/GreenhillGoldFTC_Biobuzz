@@ -65,6 +65,8 @@ public class AlexRajEthanButMore extends LinearOpMode {
     private boolean lastDpadUp1 = false;
     private boolean lastDpadDown1 = false;
     private boolean lastX1 = false;
+    private boolean lastY1 = false;
+    private String resetName = "";
     private final ElapsedTime resetTimer = new ElapsedTime();
     private boolean didReset = false;
 
@@ -77,7 +79,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
     private Pose activeWaypoint = null;
     private String targetName = "None";
-
 
     // =====================================================
     // SHOOTER / INTAKE
@@ -99,7 +100,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
     // true = reverse was started with D-pad Left (ramp goes up too)
     private boolean reverseRaisesRamp = false;
 
-
     // =====================================================
     // RAMP
     // =====================================================
@@ -108,7 +108,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
     private static final double RAMP_DOWN = 0.22;
     private static final double RAMP_UP = 0.45;
-
 
     // =====================================================
     // POLLEN SCOOP (flower intake)
@@ -128,7 +127,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
     private static final int WIGGLE_MS = 150;         // time at each end (guess)
     private final ElapsedTime wiggleTimer = new ElapsedTime();
 
-
     // =====================================================
     // VELOCITIES
     // =====================================================
@@ -140,7 +138,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
     private boolean lastDpadUp = false;
     private boolean lastDpadDown = false;
-
 
     // =====================================================
     // RUN OPMODE
@@ -210,8 +207,15 @@ public class AlexRajEthanButMore extends LinearOpMode {
             if (gamepad1.dpad_right) {
                 startAtShot1 = false;
             }
-            if (before != startAtShot1) {
-                follower.setPose(startAtShot1 ? shot1Spot : defaultStart);
+            // Keep re-applying the start spot during INIT. The Pinpoint
+            // resets itself to (0, 0, 0) a moment after INIT, which was
+            // wiping out the auto's position.
+            Pose want = startAtShot1 ? shot1Spot : defaultStart;
+            Pose have = follower.pose();
+            if (before != startAtShot1
+                    || Math.hypot(have.x() - want.x(), have.y() - want.y()) > 1.0
+                    || Math.abs(shortTurn(have.heading(), want.heading())) > Math.toRadians(2)) {
+                follower.setPose(want);
             }
             follower.update();
 
@@ -238,7 +242,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
         // Scoop starts stowed. Set after PLAY so it doesn't move during INIT.
         scoop.setPosition(SCOOP_UP);
-
 
         // =====================================================
         // MAIN LOOP
@@ -271,9 +274,21 @@ public class AlexRajEthanButMore extends LinearOpMode {
                 // hold a spot from before the reset
                 driverHasControl = false;
                 didReset = true;
+                resetName = "shot 1 (0, 0, 0)";
                 resetTimer.reset();
             }
             lastX1 = gamepad1.x;
+
+            // Y = robot is pushed into the shot 2 spot right now:
+            // reset the position to shot 2. Ignored during a waypoint.
+            if (gamepad1.y && !lastY1 && !waypointActive) {
+                follower.setPose(shot2Spot);
+                driverHasControl = false;
+                didReset = true;
+                resetName = "shot 2";
+                resetTimer.reset();
+            }
+            lastY1 = gamepad1.y;
 
             // D-pad Left = Cancel automatic navigation
             if (gamepad1.dpad_left && waypointActive) {
@@ -290,7 +305,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             if (waypointActive && sticksMoved) {
                 cancelWaypoint("Driver override");
             }
-
 
             // =================================================
             // DRIVE CONTROL
@@ -351,7 +365,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                 follower.update();
             }
 
-
             // =================================================
             // SAVE CURRENT POSITION
             // =================================================
@@ -363,7 +376,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                     robotPose.y(),
                     robotPose.heading()
             );
-
 
             // =================================================
             // SHOOTER SPEED ADJUSTMENT - GAMEPAD 2
@@ -382,7 +394,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             lastDpadUp = gamepad2.dpad_up;
             lastDpadDown = gamepad2.dpad_down;
 
-
             // =================================================
             // SHOOTER TOGGLE - GAMEPAD 2
             // =================================================
@@ -396,7 +407,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             );
 
             lastRightBumper = gamepad2.right_bumper;
-
 
             // =================================================
             // INTAKE FORWARD / REVERSE - GAMEPAD 2
@@ -440,7 +450,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             lastDpadLeft2 = gamepad2.dpad_left;
             lastDpadRight2 = gamepad2.dpad_right;
 
-
             // =================================================
             // RAMP CONTROL - GAMEPAD 2
             // =================================================
@@ -451,7 +460,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             } else {
                 ramp.setPosition(RAMP_DOWN);
             }
-
 
             // =================================================
             // POLLEN SCOOP - GAMEPAD 2
@@ -471,7 +479,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
             } else {
                 scoop.setPosition(SCOOP_UP);
             }
-
 
             // =================================================
             // TELEMETRY
@@ -558,7 +565,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                 );
             }
 
-
             // =================================================
             // SHOOTER TELEMETRY
             // =================================================
@@ -580,7 +586,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                     shooterOn ? "ON" : "OFF"
             );
 
-
             // =================================================
             // INTAKE TELEMETRY
             // =================================================
@@ -594,7 +599,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                             : "OFF"
             );
 
-
             // =================================================
             // RAMP TELEMETRY
             // =================================================
@@ -606,7 +610,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
                             : "DOWN"
             );
 
-
             telemetry.addData(
                     "Scoop",
                     "%s (%.2f)",
@@ -614,15 +617,15 @@ public class AlexRajEthanButMore extends LinearOpMode {
                     scoopDown ? SCOOP_DOWN : SCOOP_UP
             );
 
-
             // =================================================
             // WAYPOINT TELEMETRY
             // =================================================
 
             if (didReset && resetTimer.seconds() < 3) {
-                telemetry.addData("POSITION RESET", "now (0, 0, 0) = shot 1");
+                telemetry.addData("POSITION RESET", "now at " + resetName);
             }
-            telemetry.addData("X", "robot is on shot 1: reset to (0, 0, 0)");
+            telemetry.addData("X", "robot is on shot 1: reset position");
+            telemetry.addData("Y", "robot is on shot 2: reset position");
             telemetry.addData("D-pad Up", "shot 1 spot");
             telemetry.addData("D-pad Down", "shot 2 spot");
 
@@ -633,7 +636,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
             telemetry.update();
         }
-
 
         // =====================================================
         // STOP
@@ -646,7 +648,6 @@ public class AlexRajEthanButMore extends LinearOpMode {
 
         ramp.setPosition(RAMP_DOWN);
     }
-
 
     // =====================================================
     // AUTOMATIC WAYPOINT NAVIGATION
